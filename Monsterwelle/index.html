@@ -497,7 +497,7 @@ function drawMon(sp,shiny,D){
 
 // ================= Monster-Instanzen =================
 const expFor=L=>L<=1?0:L**3;
-const EXPM=4.5;
+const EXPM=5.5;
 function calc(m){const b=SP[m.sid].base,n=NAT[m.nat],o={};o.hp=Math.floor((2*b[0]+m.iv[0])*m.L/100)+m.L+10;
  KS.forEach((k,i)=>{let v=Math.floor((2*b[i+1]+m.iv[i+1])*m.L/100)+5;if(n.u!==n.d){if(n.u===k)v=Math.floor(v*1.1);if(n.d===k)v=Math.floor(v*.9)}o[k]=v});
  const old=m.mhp||o.hp;m.st=o;m.mhp=o.hp;if(m.hp==null)m.hp=o.hp;else if(m.hp>0)m.hp=clamp(m.hp+(o.hp-old),1,o.hp)}
@@ -566,7 +566,7 @@ function encounter(){
  if(w%50===0){const team=[],used=new Set();while(team.length<6){const ln=pick(LINES.filter(l=>!l.leg&&l.n.length>1));const sid=ln.ids.at(-1);if(used.has(sid))continue;used.add(sid);team.push(mk(sid,L+5+ri(0,3),{iv:[31,31,31,31,31,31],item:pick(HELDK),shiny:false}))}
   if(w>=100)team[5]=mk(pick(LINES.filter(l=>l.leg)).ids[0],L+8,{iv:[31,31,31,31,31,31],item:'Lebensmoos',shiny:false});
   return{wild:false,boss:true,team,tr:{name:'Championesse Valeska',intro:'Du hast es bis zu mir geschafft. Zeig mir, was in deinem Team steckt!',lose:'Unglaublich … Du bist die neue Nummer eins!'}}}
- if(w%10===0){const n=[3,4,5,6][Math.min(3,w/10-1)]??6,team=[];for(let i=0;i<n;i++)team.push(mk(pickSp(bio.t,L+2),L+1+ri(0,2),{iv:[31,31,31,31,31,31].map(x=>ri(20,31)),item:w>=20&&R()<.6?pick(HELDK):null,shiny:false}));
+ if(w%10===0){const n=[3,4,5,6][Math.min(3,w/10-1)]??6,team=[];for(let i=0;i<n;i++)team.push(mk(pickSp(bio.t,L+2),L+ri(0,2),{iv:[31,31,31,31,31,31].map(x=>ri(20,31)),item:w>=20&&R()<.6?pick(HELDK):null,shiny:false}));
   const hn=HUTER[G.bio[Math.floor((w-1)/10)%G.bio.length]];return{wild:false,boss:true,team,tr:{name:hn,intro:`Ich hüte die ${bio.n}. An mir kommt niemand einfach so vorbei!`,lose:'Du hast dir den Weg verdient. Weiter mit dir!'}}}
  if(w%5===0||(w>3&&R()<.1)){const n=clamp(1+Math.floor(w/12),1,4),team=[];for(let i=0;i<n;i++)team.push(mk(pickSp(bio.t,L),Math.max(2,L-1+ri(-1,0)),{shiny:false}));
   return{wild:false,team,tr:{name:`${pick(TRT)} ${pick(TRN)}`,intro:'Hey, du da! Lass uns kämpfen!',lose:pick(TRL)}}}
