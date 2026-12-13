@@ -819,7 +819,8 @@ function rewardScreen(won){
    <div class="sec panel"><h3>Tasche</h3><div class="bag">${bag.length?bag.map(id=>{const k=info(id).k,use=['heal','rev','cure','pp','lvl','tm','hold'].includes(k);return `<button class="mb" data-r="use:${esc(id)}" ${use?'':'disabled'} style="display:flex;gap:8px;align-items:center">${itemIcon(id).replace('<svg','<svg style="width:28px;height:28px;flex:none"')}<span>${esc(id)} ×${G.bag[id]}<small>${use?(k==='hold'?'Geben':'Benutzen'):'Im Kampf'}</small></span></button>`}).join(''):'<p class="hint">Leer.</p>'}</div></div>
    <div class="row" style="justify-content:flex-end"><button class="btn" data-r="next">Weiter zu Welle ${G.wave+1} →</button></div></div>`;wireTop()};
   draw();
-  app.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;const [k,arg]=b.dataset.r.split(/:(.*)/s);snd('sel');
+  let busy=false,done=false;
+  app.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled||busy||done)return;busy=true;try{const [k,arg]=b.dataset.r.split(/:(.*)/s);snd('sel');
    if(k==='take'){const o=opts[+arg];taken=true;bagAdd(o.id,o.q);toast(`${o.id}${o.q>1?' ×'+o.q:''} erhalten.`);
     const it=info(o.id);if(['hold','tm','lvl'].includes(it.k)){const i=await pickMon(it.k==='hold'?`Wer soll ${o.id} tragen?`:it.k==='tm'?`Wer soll ${it.mv} lernen?`:'Wer bekommt das Sonderbonbon?',m=>usableOn(o.id,m));
      if(i!=null){let n=it.k==='lvl'?o.q:1;while(n-->0&&G.bag[o.id]&&usableOn(o.id,G.party[i]))await useItem(o.id,G.party[i],false)}}}
@@ -827,8 +828,8 @@ function rewardScreen(won){
    if(k==='buy'&&G.money>=IT[arg].pr){G.money-=IT[arg].pr;bagAdd(arg);toast(`${arg} gekauft.`)}
    if(k==='mon')await monMenu(+arg);
    if(k==='use'){const i=await pickMon(`${arg}: für wen?`,m=>usableOn(arg,m));if(i!=null)await useItem(arg,G.party[i],false)}
-   if(k==='next'){app.onclick=null;res();return}
-   draw()}})}
+   if(k==='next'){done=true;app.onclick=null;res();return}
+   draw()}finally{busy=false}}})}
 
 // ================= Ablauf eines Laufs =================
 async function loopRun(){
